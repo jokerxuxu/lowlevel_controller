@@ -1,0 +1,19 @@
+{
+  "model":"../../model/mjcf/hand.xml",
+  "simulation_only":true,
+  "verified_sha256":null,
+  "motors":[],
+  "gravity":[0,0,0],
+  "timestep":0.001,
+  "mass_g":[12,7,4],
+  "damping":0.002,
+  "stiffness":0.003,
+  "armature":0.00002,
+  "tension_limit_N":5,
+  "preload_N":0.1,
+  "tendon_N_m":650,
+  "tendon_Ns_m":1.5,
+  "wrap_mm":[4.5,3.2,2.4],
+  "limits_deg":{"sway":[-12,12],"MCP":[-15,75],"PIP":[-5,90],"DIP":[-5,65],"CMC":[-15,40],"IP":[-5,60]},
+  "joint_overrides":{"I_MCP":{"shape":"cylinder"},"M_MCP":{"shape":"cylinder"},"R_MCP":{"shape":"cylinder"},"R_DIP":{"span":3.5},"L_MCP":{"shape":"cylinder","radius_mm":4}}
+}

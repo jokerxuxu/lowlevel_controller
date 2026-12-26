@@ -1,0 +1,5 @@
+mujoco==4.1.0
+numpy>=2.0,<3
+pyserial==3.5
+glfw>=2.7
+PyOpenGL>=3.1.7
