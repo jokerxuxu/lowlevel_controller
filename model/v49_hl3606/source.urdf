@@ -1,0 +1,1963 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="v49_hl3606">
+  <!--
+  整手 V49 × HL3606 | 仅供关节空间正运动学及可视化 | FK only
+  根坐标系 base_link 位于 V10 机架底面中心。+Z 朝上，+Y 朝掌心面，+X 朝小指侧。
+  坐标单位 m，关节角 rad。STL 单位 mm，scale=0.001。相对路径随 meshes 目录一起移动。
+  零位为 V49 原装配，所有手部坐标轴与机架平行。五个 *_tip 为远端骨末端 0.45 mm 顶点均值，方向随远节。
+  V10 platform_24_HL3606.step + V09 organizer_with_hand_mount_v09.step + V49 hand_v49.step。
+  手部按九个腕座入口配准，原坐标平移 [1, -4, 173.658371] mm。托板顶面 Z=209.75 mm。
+  V09 两侧夹块与软垫一同内移，前 0.286169 mm，后 0.251480 mm。省略软组织、韧带和接触。
+  21 个关节。V49 audit_v49.json 给出 14 个屈伸轴及采样角度范围，正值使手指屈曲。
+  四指先侧摆再屈曲，侧摆绕 MCP 局部掌侧方向，正向朝尺侧。暂限 ±5°，来自 V49 侧摆分析的试算角度。
+  拇指 CMC 仅保留 V35 wrist35.json 局部 X 轴 ±20°，其余两轴锁于零位。右手定则为正。
+  腕心取 V38 motion.json。先绕 +Y 侧偏，再绕 -X 掌屈，采用 V45 wrist.json 采样范围。
+  腕部两轴和 thumb_ip 独立可设角，未绑定电机。所有范围均为模型范围，实物限位待测。
+  角度输入直接使用关节名。没有驱动关系或编码器标定。effort、velocity 的 1 仅为格式占位，不能用于控制。
+  运动骨件惯量按均质 PLA 1240 kg/m³ 估计。串联转轴的空坐标架取 1e-6 kg、对角 1e-11 kg m²。
+  平台固定，无碰撞体。电机、轮槽为静态参考。没有物理动力学、张力或随动绕绳模拟。
+  走线仅用于零位。Ø0.30 mm 示意线按各自骨件分段附着。关节转动后自由段可断开或重叠。
+  橙色为掌侧，蓝色为背侧，紫色及绿色为侧摆两侧。拇指 CMC 止于掌骨鞘口近旁，系结点待核实。
+  食指至小指每指三根屈伸绳。掌侧一根（DIP）贯穿近节和中节，只固定在远节。
+  掌背两根分别固定在近节（MCP）和中节（PIP），后者先穿过近节背侧鞘。远节无背侧绳。
+  这 12 处绳端均固定在对应腱鞘下端（靠手腕一端）的入口顶缘中央。固定点随该节指骨，绳结未建模。
+  拇指 CMC（09）和 MCP（11）的两根蓝线共穿掌背四孔旁、靠拇指的独立直孔 dorsal_thumb。
+  此孔中心在 V49 原坐标系为 X=-15、Y=-7 mm，在 base_link 为 X=-14、Y=-11 mm。原掌侧拇指斜孔留空。
+  两根橙线走离拇指最远的掌侧第 4 孔 palmar4，与小指五根绳共孔。掌侧四孔从拇指侧向小指侧编号。
+  腱绳走线依据 V06 切线、V08 channel_map.csv、V38 腕部、V44 至 V49 腱鞘与 V49 侧摆检查。
+  V13 槽底半径 7.4 mm，示意绕段中心半径 7.55 mm，沿 V06 的 7.8 mm 放线切线引出。
+  上段为几何避让草案，不代表拉紧后的路线或已有实体导向件。
+  机架位置、槽位分配及左右对应暂排。电机与关节名称来自 Code/HL3606_24/gui/joint_mapping.json。
+  四指侧摆左右各一台，按掌面视图左为尺侧、右为桡侧暂定，共用同一个 *_side 关节。
+  四指每台已绑定电机各用单槽，拇指两台用双槽。ID 06、23 未分配。24 台、24 路示意绳、24 个预留槽。
+  F/B = 前排 (-Y) / 后排 (+Y)，L/R 按面向各排线盘时的左右，R1 最下层。
+  每个端口标注槽位、分线孔（全局 X 递增，1 至 12）、腕座孔和目标。下槽 inner 行 | 上槽 outer 行。
+  V13 棘爪轮廓源自 ORCA Dexterity, Inc., ORCA Hand v1 (CC BY 4.0)，项目改型后简化成网格。
+  https://github.com/orcahand/orcahand_hardware  https://creativecommons.org/licenses/by/4.0/
+
+  ID   暂定位置   现有关节绑定              lower 槽                    upper 槽
+  19   F-L-R1     index_dip                 01 > palmar1/volar           06 > spare
+  02   F-L-R2     index_pip                 02 > spare                   05 > dorsal1/dorsal
+  04   F-L-R3     index_mcp                 03 > spare                   04 > dorsal1/dorsal
+  10   F-L-R4     middle_mcp                04 > spare                   03 > dorsal2/dorsal
+  08   F-L-R5     middle_pip                05 > spare                   02 > dorsal2/dorsal
+  13   F-L-R6     middle_dip                06 > palmar2/volar           01 > spare
+  20   F-R-R1     ring_dip                  07 > palmar3/volar           12 > spare
+  12   F-R-R2     ring_pip                  08 > spare                   11 > dorsal3/dorsal
+  01   F-R-R3     ring_mcp                  09 > spare                   10 > dorsal3/dorsal
+  05   F-R-R4     little_mcp                10 > spare                   09 > dorsal4/dorsal
+  03   F-R-R5     little_pip                11 > spare                   08 > dorsal4/dorsal
+  14   F-R-R6     little_dip                12 > palmar4/volar           07 > spare
+  15   B-R-R1     middle_side_left          06 > palmar2/lateral         01 > spare
+  07   B-R-R2     index_side_right          05 > palmar1/lateral         02 > spare
+  09   B-R-R3     thumb_cmc                 04 > dorsal_thumb/dorsal     03 > palmar4/volar
+  11   B-R-R4     thumb_mcp                 03 > dorsal_thumb/dorsal     04 > palmar4/volar
+  21   B-R-R5     index_side_left           02 > spare                   05 > palmar1/lateral
+  17   B-R-R6     middle_side_right         01 > spare                   06 > palmar2/lateral
+  22   B-L-R1     ring_side_left            12 > spare                   07 > palmar3/lateral
+  18   B-L-R2     little_side_right         11 > palmar4/lateral         08 > spare
+  06   B-L-R3     UNASSIGNED                10 > spare                   09 > spare
+  23   B-L-R4     UNASSIGNED                09 > spare                   10 > spare
+  16   B-L-R5     little_side_left          08 > spare                   11 > palmar4/lateral
+  24   B-L-R6     ring_side_right           07 > palmar3/lateral         12 > spare
+-->
+  <material name="bone">
+    <color rgba="0.56862745098 0.717647058824 0.752941176471 1" />
+  </material>
+  <material name="tip">
+    <color rgba="0.643137254902 0.780392156863 0.796078431373 1" />
+  </material>
+  <material name="deck">
+    <color rgba="0.8 0.56862745098 0.290196078431 1" />
+  </material>
+  <material name="clamp">
+    <color rgba="0.823529411765 0.466666666667 0.2 1" />
+  </material>
+  <material name="jaws">
+    <color rgba="0.196078431373 0.270588235294 0.345098039216 1" />
+  </material>
+  <material name="spacer">
+    <color rgba="0.498039215686 0.643137254902 0.678431372549 1" />
+  </material>
+  <material name="rack">
+    <color rgba="0.149019607843 0.325490196078 0.388235294118 1" />
+  </material>
+  <material name="rail">
+    <color rgba="0.258823529412 0.529411764706 0.556862745098 1" />
+  </material>
+  <material name="servo">
+    <color rgba="0.180392156863 0.223529411765 0.278431372549 1" />
+  </material>
+  <material name="reel">
+    <color rgba="0.854901960784 0.882352941176 0.878431372549 1" />
+  </material>
+  <material name="spare">
+    <color rgba="0.525490196078 0.56862745098 0.611764705882 1" />
+  </material>
+  <material name="metal">
+    <color rgba="0.533333333333 0.611764705882 0.670588235294 1" />
+  </material>
+  <material name="collar">
+    <color rgba="0.686274509804 0.376470588235 0.235294117647 1" />
+  </material>
+  <material name="flex">
+    <color rgba="0.937254901961 0.419607843137 0.188235294118 1" />
+  </material>
+  <material name="ext">
+    <color rgba="0.0313725490196 0.470588235294 0.780392156863 1" />
+  </material>
+  <material name="ulnar">
+    <color rgba="0.466666666667 0.247058823529 0.650980392157 1" />
+  </material>
+  <material name="radial">
+    <color rgba="0 0.58431372549 0.458823529412 1" />
+  </material>
+  <material name="guide">
+    <color rgba="0.819607843137 0.670588235294 0.376470588235 1" />
+  </material>
+  <link name="base_link">
+    <visual name="front_rack">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/rack.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack" />
+    </visual>
+    <visual name="back_rack">
+      <origin xyz="0 0 0" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="meshes/rack.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack" />
+    </visual>
+    <visual name="front_rails">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/rails.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rail" />
+    </visual>
+    <visual name="back_rails">
+      <origin xyz="0 0 0" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="meshes/rails.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rail" />
+    </visual>
+    <visual name="front_locks">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/locks.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="back_locks">
+      <origin xyz="0 0 0" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="meshes/locks.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+  </link>
+  <link name="id19_index_dip">
+    <visual name="id19_index_dip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id19_index_dip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id19_index_dip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id19_index_dip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id19_index_dip_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id19_index_dip_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id02_index_pip">
+    <visual name="id02_index_pip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id02_index_pip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id02_index_pip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id02_index_pip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id02_index_pip_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id02_index_pip_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id04_index_mcp">
+    <visual name="id04_index_mcp_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id04_index_mcp_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id04_index_mcp_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id04_index_mcp_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id04_index_mcp_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id04_index_mcp_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id10_middle_mcp">
+    <visual name="id10_middle_mcp_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id10_middle_mcp_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id10_middle_mcp_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id10_middle_mcp_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id10_middle_mcp_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id10_middle_mcp_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id08_middle_pip">
+    <visual name="id08_middle_pip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id08_middle_pip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id08_middle_pip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id08_middle_pip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id08_middle_pip_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id08_middle_pip_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id13_middle_dip">
+    <visual name="id13_middle_dip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id13_middle_dip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id13_middle_dip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id13_middle_dip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id13_middle_dip_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id13_middle_dip_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id20_ring_dip">
+    <visual name="id20_ring_dip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id20_ring_dip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id20_ring_dip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id20_ring_dip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id20_ring_dip_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id20_ring_dip_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id12_ring_pip">
+    <visual name="id12_ring_pip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id12_ring_pip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id12_ring_pip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id12_ring_pip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id12_ring_pip_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id12_ring_pip_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id01_ring_mcp">
+    <visual name="id01_ring_mcp_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id01_ring_mcp_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id01_ring_mcp_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id01_ring_mcp_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id01_ring_mcp_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id01_ring_mcp_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id05_little_mcp">
+    <visual name="id05_little_mcp_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id05_little_mcp_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id05_little_mcp_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id05_little_mcp_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id05_little_mcp_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id05_little_mcp_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id03_little_pip">
+    <visual name="id03_little_pip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id03_little_pip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id03_little_pip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id03_little_pip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id03_little_pip_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id03_little_pip_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="id14_little_dip">
+    <visual name="id14_little_dip_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id14_little_dip_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id14_little_dip_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id14_little_dip_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id14_little_dip_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id14_little_dip_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id15_middle_side_left">
+    <visual name="id15_middle_side_left_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id15_middle_side_left_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id15_middle_side_left_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id15_middle_side_left_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id15_middle_side_left_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id15_middle_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="id07_index_side_right">
+    <visual name="id07_index_side_right_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id07_index_side_right_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id07_index_side_right_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id07_index_side_right_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id07_index_side_right_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id07_index_side_right_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+  </link>
+  <link name="id09_thumb_cmc">
+    <visual name="id09_thumb_cmc_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id09_thumb_cmc_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id09_thumb_cmc_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id09_thumb_cmc_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id09_thumb_cmc_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id09_thumb_cmc_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_id09_thumb_cmc_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id09_thumb_cmc_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id11_thumb_mcp">
+    <visual name="id11_thumb_mcp_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id11_thumb_mcp_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id11_thumb_mcp_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id11_thumb_mcp_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id11_thumb_mcp_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id11_thumb_mcp_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_id11_thumb_mcp_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id11_thumb_mcp_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="id21_index_side_left">
+    <visual name="id21_index_side_left_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id21_index_side_left_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id21_index_side_left_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id21_index_side_left_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id21_index_side_left_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id21_index_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="id17_middle_side_right">
+    <visual name="id17_middle_side_right_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id17_middle_side_right_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id17_middle_side_right_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id17_middle_side_right_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolR.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id17_middle_side_right_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id17_middle_side_right_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+  </link>
+  <link name="id22_ring_side_left">
+    <visual name="id22_ring_side_left_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id22_ring_side_left_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id22_ring_side_left_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id22_ring_side_left_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id22_ring_side_left_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id22_ring_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="id18_little_side_right">
+    <visual name="id18_little_side_right_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id18_little_side_right_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id18_little_side_right_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id18_little_side_right_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id18_little_side_right_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id18_little_side_right_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+  </link>
+  <link name="id06_unassigned">
+    <visual name="id06_unassigned_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id06_unassigned_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id06_unassigned_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id06_unassigned_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="spare" />
+    </visual>
+  </link>
+  <link name="id23_unassigned">
+    <visual name="id23_unassigned_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id23_unassigned_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id23_unassigned_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id23_unassigned_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="spare" />
+    </visual>
+  </link>
+  <link name="id16_little_side_left">
+    <visual name="id16_little_side_left_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id16_little_side_left_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id16_little_side_left_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id16_little_side_left_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id16_little_side_left_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id16_little_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="id24_ring_side_right">
+    <visual name="id24_ring_side_right_motor">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/motorL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual name="id24_ring_side_right_boots">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/bootsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="collar" />
+    </visual>
+    <visual name="id24_ring_side_right_bolts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/boltsL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="metal" />
+    </visual>
+    <visual name="id24_ring_side_right_spool">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/spoolL.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="reel" />
+    </visual>
+    <visual name="tendon_id24_ring_side_right_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_id24_ring_side_right_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+  </link>
+  <link name="hand_mount">
+    <visual name="stand">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/stand.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack" />
+    </visual>
+    <visual name="plates">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/plates.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="guide" />
+    </visual>
+    <visual name="risers">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/risers.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="spacer" />
+    </visual>
+    <visual name="tray">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tray.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="deck" />
+    </visual>
+    <visual name="jawF">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/jawF.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="clamp" />
+    </visual>
+    <visual name="jawB">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/jawB.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="clamp" />
+    </visual>
+    <visual name="padF">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/padF.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="jaws" />
+    </visual>
+    <visual name="padB">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/padB.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="jaws" />
+    </visual>
+  </link>
+  <link name="wrist_base">
+    <visual name="wrist_base">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/wrist_base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_wrist_base_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_wrist_base_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_wrist_base_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_wrist_base_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_wrist_base_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_wrist_base_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+    <visual name="tendon_wrist_base_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_wrist_base_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="wrist_yoke">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-06" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <link name="palm">
+    <inertial>
+      <origin xyz="-0.00166037916165 -0.00139696284188 0.0328783971443" rpy="0 0 0" />
+      <mass value="0.0358663624472" />
+      <inertia ixx="2.49083426451e-05" ixy="3.65812894503e-07" ixz="1.37034727485e-06" iyy="3.24923267043e-05" iyz="8.74090980813e-07" izz="8.99335947456e-06" />
+    </inertial>
+    <visual name="palm">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/palm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_palm_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_palm_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_palm_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_palm_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_palm_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_palm_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+    <visual name="tendon_palm_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_palm_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="thumb_metacarpal">
+    <inertial>
+      <origin xyz="-0.0127433059771 0.00621531901877 0.0185514608265" rpy="0 0 0" />
+      <mass value="0.005612147862" />
+      <inertia ixx="8.55224744636e-07" ixy="1.92571903743e-07" ixz="4.78984156274e-07" iyy="1.09957242682e-06" iyz="-2.5136231906e-07" izz="5.58032625641e-07" />
+    </inertial>
+    <visual name="thumb_metacarpal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thumb_metacarpal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_thumb_metacarpal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_thumb_metacarpal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_thumb_metacarpal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_thumb_metacarpal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="thumb_proximal">
+    <inertial>
+      <origin xyz="-0.00597603926505 0.00405737511699 0.0171159243965" rpy="0 0 0" />
+      <mass value="0.00257364743433" />
+      <inertia ixx="2.09275743045e-07" ixy="1.7566090189e-08" ixz="5.17313600125e-08" iyy="2.17035566533e-07" iyz="-3.80274540937e-08" izz="6.33587053212e-08" />
+    </inertial>
+    <visual name="thumb_proximal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thumb_proximal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_thumb_proximal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_thumb_proximal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_thumb_proximal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_thumb_proximal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="thumb_distal">
+    <inertial>
+      <origin xyz="-0.00236108845853 0.00435502965105 0.0114638067361" rpy="0 0 0" />
+      <mass value="0.000945619089408" />
+      <inertia ixx="3.76500304057e-08" ixy="3.06675803184e-09" ixz="7.85842948864e-09" iyy="3.56745095337e-08" iyz="-6.86277905216e-09" izz="1.2155472546e-08" />
+    </inertial>
+    <visual name="thumb_distal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thumb_distal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="tip" />
+    </visual>
+  </link>
+  <link name="thumb_tip" />
+  <link name="index_swing">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-06" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <link name="index_proximal">
+    <inertial>
+      <origin xyz="-0.00688990563086 0.00298153070688 0.021763630733" rpy="0 0 0" />
+      <mass value="0.00359172206961" />
+      <inertia ixx="4.99519898923e-07" ixy="1.87036485731e-08" ixz="9.04488785397e-08" iyy="5.14539960479e-07" iyz="-8.20392139011e-08" izz="9.13017623585e-08" />
+    </inertial>
+    <visual name="index_proximal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/index_proximal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_index_proximal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_proximal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_index_proximal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_proximal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_index_proximal_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_proximal_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+    <visual name="tendon_index_proximal_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="index_middle">
+    <inertial>
+      <origin xyz="-0.00354661384319 0.00622736010109 0.0115600338018" rpy="0 0 0" />
+      <mass value="0.00120921540955" />
+      <inertia ixx="6.08329343844e-08" ixy="5.05083470021e-09" ixz="7.43173193274e-09" iyy="4.98621585237e-08" iyz="-2.2684712683e-08" izz="2.62080328389e-08" />
+    </inertial>
+    <visual name="index_middle">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/index_middle.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_index_middle_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_middle_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_index_middle_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_middle_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="index_distal">
+    <inertial>
+      <origin xyz="-0.000703779627951 0.00697280927019 0.00729279163839" rpy="0 0 0" />
+      <mass value="0.000509702715047" />
+      <inertia ixx="1.45132551262e-08" ixy="3.3823385728e-10" ixz="3.41060495799e-10" iyy="1.01220671134e-08" iyz="-5.92886174343e-09" izz="7.11200437425e-09" />
+    </inertial>
+    <visual name="index_distal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/index_distal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="tip" />
+    </visual>
+    <visual name="tendon_index_distal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_index_distal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="index_tip" />
+  <link name="middle_swing">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-06" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <link name="middle_proximal">
+    <inertial>
+      <origin xyz="-0.0014837599923 0.00550502495133 0.0245867482402" rpy="0 0 0" />
+      <mass value="0.00434118512471" />
+      <inertia ixx="8.0191315717e-07" ixy="7.14200425824e-09" ixz="3.27520343935e-08" iyy="7.65847427078e-07" iyz="-1.82738030924e-07" izz="1.23738726631e-07" />
+    </inertial>
+    <visual name="middle_proximal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/middle_proximal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_middle_proximal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_proximal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_middle_proximal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_proximal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_middle_proximal_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+    <visual name="tendon_middle_proximal_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_proximal_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+  </link>
+  <link name="middle_middle">
+    <inertial>
+      <origin xyz="-0.000355980216308 0.00541815800565 0.0149001363158" rpy="0 0 0" />
+      <mass value="0.00176370029375" />
+      <inertia ixx="1.39605417872e-07" ixy="1.7748324391e-09" ixz="4.31937149954e-09" iyy="1.22660234888e-07" iyz="-4.49191737048e-08" izz="3.92375331399e-08" />
+    </inertial>
+    <visual name="middle_middle">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/middle_middle.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_middle_middle_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_middle_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_middle_middle_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_middle_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="middle_distal">
+    <inertial>
+      <origin xyz="-0.000230978434028 0.00640770506025 0.0071882864826" rpy="0 0 0" />
+      <mass value="0.000512886026195" />
+      <inertia ixx="1.44137131529e-08" ixy="-1.9142624751e-10" ixz="-2.56349625504e-10" iyy="9.51130118315e-09" iyz="-5.97226975347e-09" izz="8.11960210072e-09" />
+    </inertial>
+    <visual name="middle_distal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/middle_distal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="tip" />
+    </visual>
+    <visual name="tendon_middle_distal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_middle_distal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="middle_tip" />
+  <link name="ring_swing">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-06" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <link name="ring_proximal">
+    <inertial>
+      <origin xyz="0.00159250882034 0.00530763384968 0.0231861733888" rpy="0 0 0" />
+      <mass value="0.00337200305998" />
+      <inertia ixx="5.53391165123e-07" ixy="-5.93874813851e-09" ixz="-2.33157174035e-08" iyy="5.35429649906e-07" iyz="-1.0349658735e-07" izz="7.17596888498e-08" />
+    </inertial>
+    <visual name="ring_proximal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/ring_proximal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_ring_proximal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_proximal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_ring_proximal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_proximal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_ring_proximal_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_proximal_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+    <visual name="tendon_ring_proximal_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="ring_middle">
+    <inertial>
+      <origin xyz="0.000267065301169 0.00590016213658 0.0138677259652" rpy="0 0 0" />
+      <mass value="0.00152999523081" />
+      <inertia ixx="1.1916910202e-07" ixy="-2.79447394559e-09" ixz="-4.06094645977e-09" iyy="9.75346677186e-08" iyz="-4.38671123428e-08" izz="3.83780622564e-08" />
+    </inertial>
+    <visual name="ring_middle">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/ring_middle.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_ring_middle_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_middle_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_ring_middle_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_middle_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="ring_distal">
+    <inertial>
+      <origin xyz="0.00117908470201 0.00708923903261 0.0049971821024" rpy="0 0 0" />
+      <mass value="0.000323005333156" />
+      <inertia ixx="6.32675199635e-09" ixy="-3.28558821196e-10" ixz="-2.98087905023e-10" iyy="3.45578435352e-09" iyz="-2.47070419363e-09" izz="4.35883163153e-09" />
+    </inertial>
+    <visual name="ring_distal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/ring_distal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="tip" />
+    </visual>
+    <visual name="tendon_ring_distal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_ring_distal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="ring_tip" />
+  <link name="little_swing">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-06" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <link name="little_proximal">
+    <inertial>
+      <origin xyz="0.00383527894318 0.00367385667739 0.018901003513" rpy="0 0 0" />
+      <mass value="0.00224739523791" />
+      <inertia ixx="2.31480588709e-07" ixy="-6.47790005189e-09" ixz="-4.15858641536e-08" iyy="2.3699267983e-07" iyz="-3.58441250353e-08" izz="4.29914249389e-08" />
+    </inertial>
+    <visual name="little_proximal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/little_proximal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_little_proximal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_proximal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_little_proximal_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_proximal_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+    <visual name="tendon_little_proximal_radial">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_proximal_radial.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="radial" />
+    </visual>
+    <visual name="tendon_little_proximal_ulnar">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ulnar" />
+    </visual>
+  </link>
+  <link name="little_middle">
+    <inertial>
+      <origin xyz="0.00294284077475 0.00405437803027 0.0109596202908" rpy="0 0 0" />
+      <mass value="0.000910850646311" />
+      <inertia ixx="3.577036285e-08" ixy="-2.86820755254e-09" ixz="-6.98711258381e-09" iyy="3.33330032377e-08" iyz="-9.24500486325e-09" izz="1.27507607699e-08" />
+    </inertial>
+    <visual name="little_middle">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/little_middle.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="bone" />
+    </visual>
+    <visual name="tendon_little_middle_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_middle_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+    <visual name="tendon_little_middle_ext">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_middle_ext.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="ext" />
+    </visual>
+  </link>
+  <link name="little_distal">
+    <inertial>
+      <origin xyz="0.00132881127502 0.00385055126726 0.00777385690239" rpy="0 0 0" />
+      <mass value="0.000288067498964" />
+      <inertia ixx="6.01725483787e-09" ixy="-4.87637802705e-10" ixz="-7.8734602829e-10" iyy="4.80822100226e-09" iyz="-2.2312997571e-09" izz="2.5645647803e-09" />
+    </inertial>
+    <visual name="little_distal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/little_distal.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="tip" />
+    </visual>
+    <visual name="tendon_little_distal_flex">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/tendon_little_distal_flex.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="flex" />
+    </visual>
+  </link>
+  <link name="little_tip" />
+  <joint name="proposed_front_L_r1_id19" type="fixed">
+    <parent link="base_link" />
+    <child link="id19_index_dip" />
+    <origin xyz="-0.022042 -0.0438 0.012" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_L_r2_id02" type="fixed">
+    <parent link="base_link" />
+    <child link="id02_index_pip" />
+    <origin xyz="-0.022042 -0.0438 0.032" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_L_r3_id04" type="fixed">
+    <parent link="base_link" />
+    <child link="id04_index_mcp" />
+    <origin xyz="-0.022042 -0.0438 0.052" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_L_r4_id10" type="fixed">
+    <parent link="base_link" />
+    <child link="id10_middle_mcp" />
+    <origin xyz="-0.022042 -0.0438 0.072" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_L_r5_id08" type="fixed">
+    <parent link="base_link" />
+    <child link="id08_middle_pip" />
+    <origin xyz="-0.022042 -0.0438 0.092" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_L_r6_id13" type="fixed">
+    <parent link="base_link" />
+    <child link="id13_middle_dip" />
+    <origin xyz="-0.022042 -0.0438 0.112" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r1_id20" type="fixed">
+    <parent link="base_link" />
+    <child link="id20_ring_dip" />
+    <origin xyz="0.022042 -0.0438 0.012" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r2_id12" type="fixed">
+    <parent link="base_link" />
+    <child link="id12_ring_pip" />
+    <origin xyz="0.022042 -0.0438 0.032" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r3_id01" type="fixed">
+    <parent link="base_link" />
+    <child link="id01_ring_mcp" />
+    <origin xyz="0.022042 -0.0438 0.052" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r4_id05" type="fixed">
+    <parent link="base_link" />
+    <child link="id05_little_mcp" />
+    <origin xyz="0.022042 -0.0438 0.072" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r5_id03" type="fixed">
+    <parent link="base_link" />
+    <child link="id03_little_pip" />
+    <origin xyz="0.022042 -0.0438 0.092" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_front_R_r6_id14" type="fixed">
+    <parent link="base_link" />
+    <child link="id14_little_dip" />
+    <origin xyz="0.022042 -0.0438 0.112" rpy="0 0 0" />
+  </joint>
+  <joint name="proposed_rear_R_r1_id15" type="fixed">
+    <parent link="base_link" />
+    <child link="id15_middle_side_left" />
+    <origin xyz="-0.022042 0.0438 0.012" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_R_r2_id07" type="fixed">
+    <parent link="base_link" />
+    <child link="id07_index_side_right" />
+    <origin xyz="-0.022042 0.0438 0.032" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_R_r3_id09" type="fixed">
+    <parent link="base_link" />
+    <child link="id09_thumb_cmc" />
+    <origin xyz="-0.022042 0.0438 0.052" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_R_r4_id11" type="fixed">
+    <parent link="base_link" />
+    <child link="id11_thumb_mcp" />
+    <origin xyz="-0.022042 0.0438 0.072" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_R_r5_id21" type="fixed">
+    <parent link="base_link" />
+    <child link="id21_index_side_left" />
+    <origin xyz="-0.022042 0.0438 0.092" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_R_r6_id17" type="fixed">
+    <parent link="base_link" />
+    <child link="id17_middle_side_right" />
+    <origin xyz="-0.022042 0.0438 0.112" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r1_id22" type="fixed">
+    <parent link="base_link" />
+    <child link="id22_ring_side_left" />
+    <origin xyz="0.022042 0.0438 0.012" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r2_id18" type="fixed">
+    <parent link="base_link" />
+    <child link="id18_little_side_right" />
+    <origin xyz="0.022042 0.0438 0.032" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r3_id06" type="fixed">
+    <parent link="base_link" />
+    <child link="id06_unassigned" />
+    <origin xyz="0.022042 0.0438 0.052" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r4_id23" type="fixed">
+    <parent link="base_link" />
+    <child link="id23_unassigned" />
+    <origin xyz="0.022042 0.0438 0.072" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r5_id16" type="fixed">
+    <parent link="base_link" />
+    <child link="id16_little_side_left" />
+    <origin xyz="0.022042 0.0438 0.092" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="proposed_rear_L_r6_id24" type="fixed">
+    <parent link="base_link" />
+    <child link="id24_ring_side_right" />
+    <origin xyz="0.022042 0.0438 0.112" rpy="0 0 3.14159265359" />
+  </joint>
+  <joint name="organizer_and_clamps" type="fixed">
+    <parent link="base_link" />
+    <child link="hand_mount" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <joint name="tray_to_v49" type="fixed">
+    <parent link="hand_mount" />
+    <child link="wrist_base" />
+    <origin xyz="0 0 0.20975" rpy="0 0 0" />
+  </joint>
+  <joint name="wrist_deviation" type="revolute">
+    <parent link="wrist_base" />
+    <child link="wrist_yoke" />
+    <origin xyz="-0.0018 -0.0031 0.0301083709717" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.1047197551197" upper="0.1047197551197" effort="1" velocity="1" />
+  </joint>
+  <joint name="wrist_flexion" type="revolute">
+    <parent link="wrist_yoke" />
+    <child link="palm" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-0.2094395102393" upper="0.2094395102393" effort="1" velocity="1" />
+  </joint>
+  <joint name="thumb_cmc" type="revolute">
+    <parent link="palm" />
+    <child link="thumb_metacarpal" />
+    <origin xyz="-0.0226875480684 0.0106976726588 0.00515902542141" rpy="0 0 0" />
+    <axis xyz="0.470641859848 0.26743677218 0.840817347968" />
+    <limit lower="-0.3490658503989" upper="0.3490658503989" effort="1" velocity="1" />
+  </joint>
+  <joint name="thumb_mcp" type="revolute">
+    <parent link="thumb_metacarpal" />
+    <child link="thumb_proximal" />
+    <origin xyz="-0.021338585753 0.0115461393209 0.0326847811898" rpy="0 0 0" />
+    <axis xyz="-0.153892186244 0.872081572347 -0.46453301948" />
+    <limit lower="0" upper="0.4537856055185" effort="1" velocity="1" />
+  </joint>
+  <joint name="thumb_ip" type="revolute">
+    <parent link="thumb_proximal" />
+    <child link="thumb_distal" />
+    <origin xyz="-0.00961780857358 0.00783244349644 0.0298704609781" rpy="0 0 0" />
+    <axis xyz="-0.449434140635 0.824867704216 -0.342931806303" />
+    <limit lower="0" upper="1.431169986635" effort="1" velocity="1" />
+  </joint>
+  <joint name="thumb_tip_fixed" type="fixed">
+    <parent link="thumb_distal" />
+    <child link="thumb_tip" />
+    <origin xyz="-0.00690087524344 0.00760230010777 0.0253528031809" rpy="0 0 0" />
+  </joint>
+  <joint name="index_side" type="revolute">
+    <parent link="palm" />
+    <child link="index_swing" />
+    <origin xyz="-0.0252235735408 0.000582777111397 0.0756310729518" rpy="0 0 0" />
+    <axis xyz="0.225152823587 0.965203946321 -0.132994541379" />
+    <limit lower="-0.08726646259972" upper="0.08726646259972" effort="1" velocity="1" />
+  </joint>
+  <joint name="index_mcp" type="revolute">
+    <parent link="index_swing" />
+    <child link="index_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="-0.960875351684 0.197366193392 -0.194332560918" />
+    <limit lower="0" upper="1.745329251994" effort="1" velocity="1" />
+  </joint>
+  <joint name="index_pip" type="revolute">
+    <parent link="index_proximal" />
+    <child link="index_middle" />
+    <origin xyz="-0.0107858354738 0.00821987807079 0.0414154944648" rpy="0 0 0" />
+    <axis xyz="-0.97917393767 0.052685311637 -0.196067992609" />
+    <limit lower="0" upper="1.483529864195" effort="1" velocity="1" />
+  </joint>
+  <joint name="index_dip" type="revolute">
+    <parent link="index_middle" />
+    <child link="index_distal" />
+    <origin xyz="-0.0054686949581 0.0129304766362 0.020920012352" rpy="0 0 0" />
+    <axis xyz="-0.95336775231 0.0962209550062 -0.286061980474" />
+    <limit lower="0" upper="1.047197551197" effort="1" velocity="1" />
+  </joint>
+  <joint name="index_tip_fixed" type="fixed">
+    <parent link="index_distal" />
+    <child link="index_tip" />
+    <origin xyz="-0.00129791302565 0.0138515887932 0.0154159112795" rpy="0 0 0" />
+  </joint>
+  <joint name="middle_side" type="revolute">
+    <parent link="palm" />
+    <child link="middle_swing" />
+    <origin xyz="-0.00626563634357 -0.000840263933832 0.0725740775802" rpy="0 0 0" />
+    <axis xyz="0.151444401341 0.953623060302 -0.26013006778" />
+    <limit lower="-0.08726646259972" upper="0.08726646259972" effort="1" velocity="1" />
+  </joint>
+  <joint name="middle_mcp" type="revolute">
+    <parent link="middle_swing" />
+    <child link="middle_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="-0.988119882855 0.139093559692 -0.0653611410451" />
+    <limit lower="0" upper="1.745329251994" effort="1" velocity="1" />
+  </joint>
+  <joint name="middle_pip" type="revolute">
+    <parent link="middle_proximal" />
+    <child link="middle_middle" />
+    <origin xyz="-0.00277433725688 0.013099348073 0.0463992663891" rpy="0 0 0" />
+    <axis xyz="-0.995281821866 0.0645349773526 -0.0724522723043" />
+    <limit lower="0" upper="1.134464013796" effort="1" velocity="1" />
+  </joint>
+  <joint name="middle_dip" type="revolute">
+    <parent link="middle_middle" />
+    <child link="middle_distal" />
+    <origin xyz="-0.000685708916238 0.0123817010405 0.0278181416142" rpy="0 0 0" />
+    <axis xyz="-0.997399180507 0.0494295724087 -0.0524556202549" />
+    <limit lower="0" upper="1.047197551197" effort="1" velocity="1" />
+  </joint>
+  <joint name="middle_tip_fixed" type="fixed">
+    <parent link="middle_distal" />
+    <child link="middle_tip" />
+    <origin xyz="-7.00611394702e-05 0.0137383598704 0.015640426648" rpy="0 0 0" />
+  </joint>
+  <joint name="ring_side" type="revolute">
+    <parent link="palm" />
+    <child link="ring_swing" />
+    <origin xyz="0.0123721729845 -0.00230732521934 0.0678073269991" rpy="0 0 0" />
+    <axis xyz="0.0347330902645 0.965293738709 -0.258846692949" />
+    <limit lower="-0.08726646259972" upper="0.08726646259972" effort="1" velocity="1" />
+  </joint>
+  <joint name="ring_mcp" type="revolute">
+    <parent link="ring_swing" />
+    <child link="ring_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="-0.995384534594 0.0565978087135 0.0775004279919" />
+    <limit lower="0" upper="1.675516081915" effort="1" velocity="1" />
+  </joint>
+  <joint name="ring_pip" type="revolute">
+    <parent link="ring_proximal" />
+    <child link="ring_middle" />
+    <origin xyz="0.00312782860879 0.0122346130895 0.0440677415408" rpy="0 0 0" />
+    <axis xyz="-0.982573222543 -0.184519178755 0.0224172927338" />
+    <limit lower="0" upper="1.570796326795" effort="1" velocity="1" />
+  </joint>
+  <joint name="ring_dip" type="revolute">
+    <parent link="ring_middle" />
+    <child link="ring_distal" />
+    <origin xyz="0.000669578835414 0.0136548792389 0.0260351572188" rpy="0 0 0" />
+    <axis xyz="-0.999267846715 -0.00914508515878 0.0371502077892" />
+    <limit lower="0" upper="1.047197551197" effort="1" velocity="1" />
+  </joint>
+  <joint name="ring_tip_fixed" type="fixed">
+    <parent link="ring_distal" />
+    <child link="ring_tip" />
+    <origin xyz="0.00186453207245 0.0145151899415 0.0108450303855" rpy="0 0 0" />
+  </joint>
+  <joint name="little_side" type="revolute">
+    <parent link="palm" />
+    <child link="little_swing" />
+    <origin xyz="0.0301146836283 0.000582787755667 0.0609318216222" rpy="0 0 0" />
+    <axis xyz="-0.0789969514107 0.975071070951 -0.207354499017" />
+    <limit lower="-0.08726646259972" upper="0.08726646259972" effort="1" velocity="1" />
+  </joint>
+  <joint name="little_mcp" type="revolute">
+    <parent link="little_swing" />
+    <child link="little_proximal" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="-0.969704619448 -0.0269311859279 0.242791396566" />
+    <limit lower="0" upper="1.745329251994" effort="1" velocity="1" />
+  </joint>
+  <joint name="little_pip" type="revolute">
+    <parent link="little_proximal" />
+    <child link="little_middle" />
+    <origin xyz="0.00780084950482 0.00823508622053 0.0357620829331" rpy="0 0 0" />
+    <axis xyz="-0.969231898185 0.130739506204 0.208558646568" />
+    <limit lower="0" upper="1.570796326795" effort="1" velocity="1" />
+  </joint>
+  <joint name="little_dip" type="revolute">
+    <parent link="little_middle" />
+    <child link="little_distal" />
+    <origin xyz="0.00528620097495 0.00836380802202 0.0200228731205" rpy="0 0 0" />
+    <axis xyz="-0.967476534924 0.121295288169 0.221983349464" />
+    <limit lower="0" upper="1.047197551197" effort="1" velocity="1" />
+  </joint>
+  <joint name="little_tip_fixed" type="fixed">
+    <parent link="little_distal" />
+    <child link="little_tip" />
+    <origin xyz="0.00311980884048 0.00797854143178 0.0156385399114" rpy="0 0 0" />
+  </joint>
+</robot>

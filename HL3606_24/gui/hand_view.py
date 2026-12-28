@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import ttk
 from hand_diagram import HandDiagram, VIEWS
-from joint_controller import JointController, HERE
+from joint_controller import JointController
+from simulation_profile import simulation_profile
 
 
 def joint_names(code):
@@ -12,7 +13,7 @@ def joint_names(code):
 
 class RoutedImage:
     def __init__(self):
-        self.c = JointController(HERE/"routed_profile.json")
+        self.c = JointController(simulation_profile())
         m = self.c.model
         m.vis.global_.offwidth = 800
         m.vis.global_.offheight = 640

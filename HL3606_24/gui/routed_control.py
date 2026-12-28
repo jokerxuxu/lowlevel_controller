@@ -112,10 +112,14 @@ if __name__=='__main__':
     parser.add_argument('--log')
     args=parser.parse_args()
     if args.panel:
+        import os
+        model_name = os.environ.get("LOWLEVEL_SIM_MODEL", "legacy")
+        if model_name == "v49-wrist":
+            parser.error("活动腕请使用 --viewer 或 --angles")
         import tkinter as tk
         from tkinter import ttk
         root=tk.Tk()
-        root.title('lowlevel · MuJoCo 离线关节控制')
+        root.title(f'lowlevel · MuJoCo 离线关节控制 · {model_name}')
         tabs=ttk.Notebook(root)
         tabs.pack(fill='both',expand=True)
         panel(tabs)

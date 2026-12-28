@@ -1,0 +1,446 @@
+<mujoco model="v49_hl3606">
+  <compiler angle="radian" meshdir="meshes/" />
+  <asset>
+    <mesh name="rack" content_type="model/stl" file="rack.stl" scale="0.001 0.001 0.001" />
+    <mesh name="rails" content_type="model/stl" file="rails.stl" scale="0.001 0.001 0.001" />
+    <mesh name="locks" content_type="model/stl" file="locks.stl" scale="0.001 0.001 0.001" />
+    <mesh name="motorL" content_type="model/stl" file="motorL.stl" scale="0.001 0.001 0.001" />
+    <mesh name="bootsL" content_type="model/stl" file="bootsL.stl" scale="0.001 0.001 0.001" />
+    <mesh name="boltsL" content_type="model/stl" file="boltsL.stl" scale="0.001 0.001 0.001" />
+    <mesh name="spoolL" content_type="model/stl" file="spoolL.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id19_index_dip_flex" content_type="model/stl" file="tendon_id19_index_dip_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id02_index_pip_ext" content_type="model/stl" file="tendon_id02_index_pip_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id04_index_mcp_ext" content_type="model/stl" file="tendon_id04_index_mcp_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id10_middle_mcp_ext" content_type="model/stl" file="tendon_id10_middle_mcp_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id08_middle_pip_ext" content_type="model/stl" file="tendon_id08_middle_pip_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id13_middle_dip_flex" content_type="model/stl" file="tendon_id13_middle_dip_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="motorR" content_type="model/stl" file="motorR.stl" scale="0.001 0.001 0.001" />
+    <mesh name="bootsR" content_type="model/stl" file="bootsR.stl" scale="0.001 0.001 0.001" />
+    <mesh name="boltsR" content_type="model/stl" file="boltsR.stl" scale="0.001 0.001 0.001" />
+    <mesh name="spoolR" content_type="model/stl" file="spoolR.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id20_ring_dip_flex" content_type="model/stl" file="tendon_id20_ring_dip_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id12_ring_pip_ext" content_type="model/stl" file="tendon_id12_ring_pip_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id01_ring_mcp_ext" content_type="model/stl" file="tendon_id01_ring_mcp_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id05_little_mcp_ext" content_type="model/stl" file="tendon_id05_little_mcp_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id03_little_pip_ext" content_type="model/stl" file="tendon_id03_little_pip_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id14_little_dip_flex" content_type="model/stl" file="tendon_id14_little_dip_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id15_middle_side_left_ulnar" content_type="model/stl" file="tendon_id15_middle_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id07_index_side_right_radial" content_type="model/stl" file="tendon_id07_index_side_right_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id09_thumb_cmc_ext" content_type="model/stl" file="tendon_id09_thumb_cmc_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id09_thumb_cmc_flex" content_type="model/stl" file="tendon_id09_thumb_cmc_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id11_thumb_mcp_ext" content_type="model/stl" file="tendon_id11_thumb_mcp_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id11_thumb_mcp_flex" content_type="model/stl" file="tendon_id11_thumb_mcp_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id21_index_side_left_ulnar" content_type="model/stl" file="tendon_id21_index_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id17_middle_side_right_radial" content_type="model/stl" file="tendon_id17_middle_side_right_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id22_ring_side_left_ulnar" content_type="model/stl" file="tendon_id22_ring_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id18_little_side_right_radial" content_type="model/stl" file="tendon_id18_little_side_right_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id16_little_side_left_ulnar" content_type="model/stl" file="tendon_id16_little_side_left_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_id24_ring_side_right_radial" content_type="model/stl" file="tendon_id24_ring_side_right_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="stand" content_type="model/stl" file="stand.stl" scale="0.001 0.001 0.001" />
+    <mesh name="plates" content_type="model/stl" file="plates.stl" scale="0.001 0.001 0.001" />
+    <mesh name="risers" content_type="model/stl" file="risers.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tray" content_type="model/stl" file="tray.stl" scale="0.001 0.001 0.001" />
+    <mesh name="jawF" content_type="model/stl" file="jawF.stl" scale="0.001 0.001 0.001" />
+    <mesh name="jawB" content_type="model/stl" file="jawB.stl" scale="0.001 0.001 0.001" />
+    <mesh name="padF" content_type="model/stl" file="padF.stl" scale="0.001 0.001 0.001" />
+    <mesh name="padB" content_type="model/stl" file="padB.stl" scale="0.001 0.001 0.001" />
+    <mesh name="wrist_base" content_type="model/stl" file="wrist_base.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_wrist_base_flex" content_type="model/stl" file="tendon_wrist_base_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_wrist_base_ext" content_type="model/stl" file="tendon_wrist_base_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_wrist_base_radial" content_type="model/stl" file="tendon_wrist_base_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_wrist_base_ulnar" content_type="model/stl" file="tendon_wrist_base_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="palm" content_type="model/stl" file="palm.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_palm_flex" content_type="model/stl" file="tendon_palm_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_palm_ext" content_type="model/stl" file="tendon_palm_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_palm_radial" content_type="model/stl" file="tendon_palm_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_palm_ulnar" content_type="model/stl" file="tendon_palm_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="thumb_metacarpal" content_type="model/stl" file="thumb_metacarpal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_thumb_metacarpal_ext" content_type="model/stl" file="tendon_thumb_metacarpal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_thumb_metacarpal_flex" content_type="model/stl" file="tendon_thumb_metacarpal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="thumb_proximal" content_type="model/stl" file="thumb_proximal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_thumb_proximal_ext" content_type="model/stl" file="tendon_thumb_proximal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_thumb_proximal_flex" content_type="model/stl" file="tendon_thumb_proximal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="thumb_distal" content_type="model/stl" file="thumb_distal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="index_proximal" content_type="model/stl" file="index_proximal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_proximal_flex" content_type="model/stl" file="tendon_index_proximal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_proximal_ext" content_type="model/stl" file="tendon_index_proximal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_proximal_radial" content_type="model/stl" file="tendon_index_proximal_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_proximal_ulnar" content_type="model/stl" file="tendon_index_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="index_middle" content_type="model/stl" file="index_middle.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_middle_flex" content_type="model/stl" file="tendon_index_middle_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_middle_ext" content_type="model/stl" file="tendon_index_middle_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="index_distal" content_type="model/stl" file="index_distal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_index_distal_flex" content_type="model/stl" file="tendon_index_distal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="middle_proximal" content_type="model/stl" file="middle_proximal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_proximal_flex" content_type="model/stl" file="tendon_middle_proximal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_proximal_ext" content_type="model/stl" file="tendon_middle_proximal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_proximal_ulnar" content_type="model/stl" file="tendon_middle_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_proximal_radial" content_type="model/stl" file="tendon_middle_proximal_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="middle_middle" content_type="model/stl" file="middle_middle.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_middle_flex" content_type="model/stl" file="tendon_middle_middle_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_middle_ext" content_type="model/stl" file="tendon_middle_middle_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="middle_distal" content_type="model/stl" file="middle_distal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_middle_distal_flex" content_type="model/stl" file="tendon_middle_distal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="ring_proximal" content_type="model/stl" file="ring_proximal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_proximal_flex" content_type="model/stl" file="tendon_ring_proximal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_proximal_ext" content_type="model/stl" file="tendon_ring_proximal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_proximal_radial" content_type="model/stl" file="tendon_ring_proximal_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_proximal_ulnar" content_type="model/stl" file="tendon_ring_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="ring_middle" content_type="model/stl" file="ring_middle.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_middle_flex" content_type="model/stl" file="tendon_ring_middle_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_middle_ext" content_type="model/stl" file="tendon_ring_middle_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="ring_distal" content_type="model/stl" file="ring_distal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_ring_distal_flex" content_type="model/stl" file="tendon_ring_distal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="little_proximal" content_type="model/stl" file="little_proximal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_proximal_flex" content_type="model/stl" file="tendon_little_proximal_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_proximal_ext" content_type="model/stl" file="tendon_little_proximal_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_proximal_radial" content_type="model/stl" file="tendon_little_proximal_radial.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_proximal_ulnar" content_type="model/stl" file="tendon_little_proximal_ulnar.stl" scale="0.001 0.001 0.001" />
+    <mesh name="little_middle" content_type="model/stl" file="little_middle.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_middle_flex" content_type="model/stl" file="tendon_little_middle_flex.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_middle_ext" content_type="model/stl" file="tendon_little_middle_ext.stl" scale="0.001 0.001 0.001" />
+    <mesh name="little_distal" content_type="model/stl" file="little_distal.stl" scale="0.001 0.001 0.001" />
+    <mesh name="tendon_little_distal_flex" content_type="model/stl" file="tendon_little_distal_flex.stl" scale="0.001 0.001 0.001" />
+  </asset>
+  <worldbody>
+    <body name="base_link">
+      <geom name="front_rack" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.14902 0.32549 0.388235 1" mesh="rack" />
+      <geom name="back_rack" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.14902 0.32549 0.388235 1" mesh="rack" />
+      <geom name="front_rails" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.258824 0.529412 0.556863 1" mesh="rails" />
+      <geom name="back_rails" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.258824 0.529412 0.556863 1" mesh="rails" />
+      <geom name="front_locks" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="locks" />
+      <geom name="back_locks" quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="locks" />
+      <body name="id19_index_dip" pos="-0.022042 -0.0438 0.012">
+        <geom name="id19_index_dip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id19_index_dip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id19_index_dip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id19_index_dip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id19_index_dip_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id19_index_dip_flex" />
+      </body>
+      <body name="id02_index_pip" pos="-0.022042 -0.0438 0.032">
+        <geom name="id02_index_pip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id02_index_pip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id02_index_pip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id02_index_pip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id02_index_pip_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id02_index_pip_ext" />
+      </body>
+      <body name="id04_index_mcp" pos="-0.022042 -0.0438 0.052">
+        <geom name="id04_index_mcp_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id04_index_mcp_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id04_index_mcp_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id04_index_mcp_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id04_index_mcp_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id04_index_mcp_ext" />
+      </body>
+      <body name="id10_middle_mcp" pos="-0.022042 -0.0438 0.072">
+        <geom name="id10_middle_mcp_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id10_middle_mcp_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id10_middle_mcp_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id10_middle_mcp_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id10_middle_mcp_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id10_middle_mcp_ext" />
+      </body>
+      <body name="id08_middle_pip" pos="-0.022042 -0.0438 0.092">
+        <geom name="id08_middle_pip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id08_middle_pip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id08_middle_pip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id08_middle_pip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id08_middle_pip_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id08_middle_pip_ext" />
+      </body>
+      <body name="id13_middle_dip" pos="-0.022042 -0.0438 0.112">
+        <geom name="id13_middle_dip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id13_middle_dip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id13_middle_dip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id13_middle_dip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id13_middle_dip_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id13_middle_dip_flex" />
+      </body>
+      <body name="id20_ring_dip" pos="0.022042 -0.0438 0.012">
+        <geom name="id20_ring_dip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id20_ring_dip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id20_ring_dip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id20_ring_dip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id20_ring_dip_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id20_ring_dip_flex" />
+      </body>
+      <body name="id12_ring_pip" pos="0.022042 -0.0438 0.032">
+        <geom name="id12_ring_pip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id12_ring_pip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id12_ring_pip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id12_ring_pip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id12_ring_pip_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id12_ring_pip_ext" />
+      </body>
+      <body name="id01_ring_mcp" pos="0.022042 -0.0438 0.052">
+        <geom name="id01_ring_mcp_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id01_ring_mcp_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id01_ring_mcp_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id01_ring_mcp_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id01_ring_mcp_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id01_ring_mcp_ext" />
+      </body>
+      <body name="id05_little_mcp" pos="0.022042 -0.0438 0.072">
+        <geom name="id05_little_mcp_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id05_little_mcp_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id05_little_mcp_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id05_little_mcp_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id05_little_mcp_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id05_little_mcp_ext" />
+      </body>
+      <body name="id03_little_pip" pos="0.022042 -0.0438 0.092">
+        <geom name="id03_little_pip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id03_little_pip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id03_little_pip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id03_little_pip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id03_little_pip_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id03_little_pip_ext" />
+      </body>
+      <body name="id14_little_dip" pos="0.022042 -0.0438 0.112">
+        <geom name="id14_little_dip_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id14_little_dip_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id14_little_dip_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id14_little_dip_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id14_little_dip_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id14_little_dip_flex" />
+      </body>
+      <body name="id15_middle_side_left" pos="-0.022042 0.0438 0.012" quat="0 0 0 1">
+        <geom name="id15_middle_side_left_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id15_middle_side_left_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id15_middle_side_left_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id15_middle_side_left_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id15_middle_side_left_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_id15_middle_side_left_ulnar" />
+      </body>
+      <body name="id07_index_side_right" pos="-0.022042 0.0438 0.032" quat="0 0 0 1">
+        <geom name="id07_index_side_right_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id07_index_side_right_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id07_index_side_right_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id07_index_side_right_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id07_index_side_right_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_id07_index_side_right_radial" />
+      </body>
+      <body name="id09_thumb_cmc" pos="-0.022042 0.0438 0.052" quat="0 0 0 1">
+        <geom name="id09_thumb_cmc_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id09_thumb_cmc_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id09_thumb_cmc_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id09_thumb_cmc_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id09_thumb_cmc_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id09_thumb_cmc_ext" />
+        <geom name="tendon_id09_thumb_cmc_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id09_thumb_cmc_flex" />
+      </body>
+      <body name="id11_thumb_mcp" pos="-0.022042 0.0438 0.072" quat="0 0 0 1">
+        <geom name="id11_thumb_mcp_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id11_thumb_mcp_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id11_thumb_mcp_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id11_thumb_mcp_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id11_thumb_mcp_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_id11_thumb_mcp_ext" />
+        <geom name="tendon_id11_thumb_mcp_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_id11_thumb_mcp_flex" />
+      </body>
+      <body name="id21_index_side_left" pos="-0.022042 0.0438 0.092" quat="0 0 0 1">
+        <geom name="id21_index_side_left_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id21_index_side_left_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id21_index_side_left_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id21_index_side_left_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id21_index_side_left_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_id21_index_side_left_ulnar" />
+      </body>
+      <body name="id17_middle_side_right" pos="-0.022042 0.0438 0.112" quat="0 0 0 1">
+        <geom name="id17_middle_side_right_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorR" />
+        <geom name="id17_middle_side_right_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsR" />
+        <geom name="id17_middle_side_right_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsR" />
+        <geom name="id17_middle_side_right_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolR" />
+        <geom name="tendon_id17_middle_side_right_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_id17_middle_side_right_radial" />
+      </body>
+      <body name="id22_ring_side_left" pos="0.022042 0.0438 0.012" quat="0 0 0 1">
+        <geom name="id22_ring_side_left_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id22_ring_side_left_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id22_ring_side_left_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id22_ring_side_left_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id22_ring_side_left_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_id22_ring_side_left_ulnar" />
+      </body>
+      <body name="id18_little_side_right" pos="0.022042 0.0438 0.032" quat="0 0 0 1">
+        <geom name="id18_little_side_right_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id18_little_side_right_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id18_little_side_right_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id18_little_side_right_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id18_little_side_right_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_id18_little_side_right_radial" />
+      </body>
+      <body name="id06_unassigned" pos="0.022042 0.0438 0.052" quat="0 0 0 1">
+        <geom name="id06_unassigned_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id06_unassigned_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id06_unassigned_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id06_unassigned_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.52549 0.568627 0.611765 1" mesh="spoolL" />
+      </body>
+      <body name="id23_unassigned" pos="0.022042 0.0438 0.072" quat="0 0 0 1">
+        <geom name="id23_unassigned_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id23_unassigned_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id23_unassigned_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id23_unassigned_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.52549 0.568627 0.611765 1" mesh="spoolL" />
+      </body>
+      <body name="id16_little_side_left" pos="0.022042 0.0438 0.092" quat="0 0 0 1">
+        <geom name="id16_little_side_left_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id16_little_side_left_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id16_little_side_left_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id16_little_side_left_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id16_little_side_left_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_id16_little_side_left_ulnar" />
+      </body>
+      <body name="id24_ring_side_right" pos="0.022042 0.0438 0.112" quat="0 0 0 1">
+        <geom name="id24_ring_side_right_motor" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.180392 0.223529 0.278431 1" mesh="motorL" />
+        <geom name="id24_ring_side_right_boots" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.686275 0.376471 0.235294 1" mesh="bootsL" />
+        <geom name="id24_ring_side_right_bolts" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.533333 0.611765 0.670588 1" mesh="boltsL" />
+        <geom name="id24_ring_side_right_spool" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.854902 0.882353 0.878431 1" mesh="spoolL" />
+        <geom name="tendon_id24_ring_side_right_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_id24_ring_side_right_radial" />
+      </body>
+      <body name="hand_mount">
+        <geom name="stand" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.14902 0.32549 0.388235 1" mesh="stand" />
+        <geom name="plates" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.819608 0.670588 0.376471 1" mesh="plates" />
+        <geom name="risers" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.498039 0.643137 0.678431 1" mesh="risers" />
+        <geom name="tray" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.8 0.568627 0.290196 1" mesh="tray" />
+        <geom name="jawF" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.823529 0.466667 0.2 1" mesh="jawF" />
+        <geom name="jawB" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.823529 0.466667 0.2 1" mesh="jawB" />
+        <geom name="padF" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.196078 0.270588 0.345098 1" mesh="padF" />
+        <geom name="padB" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.196078 0.270588 0.345098 1" mesh="padB" />
+        <body name="wrist_base" pos="0 0 0.20975">
+          <geom name="wrist_base" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="wrist_base" />
+          <geom name="tendon_wrist_base_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_wrist_base_flex" />
+          <geom name="tendon_wrist_base_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_wrist_base_ext" />
+          <geom name="tendon_wrist_base_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_wrist_base_radial" />
+          <geom name="tendon_wrist_base_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_wrist_base_ulnar" />
+          <body name="wrist_yoke" pos="-0.0018 -0.0031 0.0301084">
+            <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-11 1e-11 1e-11" />
+            <joint name="wrist_deviation" pos="0 0 0" axis="0 1 0" range="-0.1047197551197 0.1047197551197" />
+            <body name="palm">
+              <inertial pos="-0.00166038 -0.00139696 0.0328784" quat="0.726112 -0.0160077 -0.0428217 0.686055" mass="0.0358664" diaginertia="3.25477e-05 2.49999e-05 8.84639e-06" />
+              <joint name="wrist_flexion" pos="0 0 0" axis="-1 0 0" range="-0.2094395102393 0.2094395102393" />
+              <geom name="palm" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="palm" />
+              <geom name="tendon_palm_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_palm_flex" />
+              <geom name="tendon_palm_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_palm_ext" />
+              <geom name="tendon_palm_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_palm_radial" />
+              <geom name="tendon_palm_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_palm_ulnar" />
+              <body name="thumb_metacarpal" pos="-0.0226875 0.0106977 0.00515903">
+                <inertial pos="-0.0127433 0.00621532 0.0185515" quat="0.922784 -0.215398 -0.265506 0.177706" mass="0.00561215" diaginertia="1.2111e-06 1.19733e-06 1.04403e-07" />
+                <joint name="thumb_cmc" pos="0 0 0" axis="0.470642 0.267437 0.840817" range="-0.3490658503989 0.3490658503989" />
+                <geom name="thumb_metacarpal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="thumb_metacarpal" />
+                <geom name="tendon_thumb_metacarpal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_thumb_metacarpal_ext" />
+                <geom name="tendon_thumb_metacarpal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_thumb_metacarpal_flex" />
+                <body name="thumb_proximal" pos="-0.0213386 0.0115461 0.0326848">
+                  <inertial pos="-0.00597604 0.00405738 0.0171159" quat="0.905066 -0.16534 -0.0972952 0.379542" mass="0.00257365" diaginertia="2.31285e-07 2.21123e-07 3.72618e-08" />
+                  <joint name="thumb_mcp" pos="0 0 0" axis="-0.153892 0.872082 -0.464533" range="0 0.4537856055185" />
+                  <geom name="thumb_proximal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="thumb_proximal" />
+                  <geom name="tendon_thumb_proximal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_thumb_proximal_ext" />
+                  <geom name="tendon_thumb_proximal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_thumb_proximal_flex" />
+                  <body name="thumb_distal" pos="-0.00961781 0.00783244 0.0298705">
+                    <inertial pos="-0.00236109 0.00435503 0.0114638" quat="0.967147 -0.153761 -0.113916 0.167352" mass="0.000945619" diaginertia="4.02938e-08 3.72556e-08 7.93059e-09" />
+                    <joint name="thumb_ip" pos="0 0 0" axis="-0.449434 0.824868 -0.342932" range="0 1.431169986635" />
+                    <geom name="thumb_distal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.643137 0.780392 0.796078 1" mesh="thumb_distal" />
+                    <body name="thumb_tip" pos="-0.00690088 0.0076023 0.0253528" />
+                  </body>
+                </body>
+              </body>
+              <body name="index_swing" pos="-0.0252236 0.000582777 0.0756311">
+                <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-11 1e-11 1e-11" />
+                <joint name="index_side" pos="0 0 0" axis="0.225153 0.965204 -0.132995" range="-0.08726646259972 0.08726646259972" />
+                <body name="index_proximal">
+                  <inertial pos="-0.00688991 0.00298153 0.0217636" quat="0.744679 -0.136545 -0.0173239 0.653076" mass="0.00359172" diaginertia="5.30146e-07 5.18518e-07 5.66979e-08" />
+                  <joint name="index_mcp" pos="0 0 0" axis="-0.960875 0.197366 -0.194333" range="0 1.745329251994" />
+                  <geom name="index_proximal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="index_proximal" />
+                  <geom name="tendon_index_proximal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_index_proximal_flex" />
+                  <geom name="tendon_index_proximal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_index_proximal_ext" />
+                  <geom name="tendon_index_proximal_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_index_proximal_radial" />
+                  <geom name="tendon_index_proximal_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_index_proximal_ulnar" />
+                  <body name="index_middle" pos="-0.0107858 0.00821988 0.0414155">
+                    <inertial pos="-0.00354661 0.00622736 0.01156" quat="0.766898 -0.268499 0.0866152 0.576431" mass="0.00120922" diaginertia="6.37755e-08 6.22861e-08 1.08415e-08" />
+                    <joint name="index_pip" pos="0 0 0" axis="-0.979174 0.0526853 -0.196068" range="0 1.483529864195" />
+                    <geom name="index_middle" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="index_middle" />
+                    <geom name="tendon_index_middle_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_index_middle_flex" />
+                    <geom name="tendon_index_middle_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_index_middle_ext" />
+                    <body name="index_distal" pos="-0.00546869 0.0129305 0.02092">
+                      <inertial pos="-0.00070378 0.00697281 0.00729279" quat="0.745539 -0.268651 0.183112 0.58178" mass="0.000509703" diaginertia="1.47492e-08 1.45169e-08 2.48123e-09" />
+                      <joint name="index_dip" pos="0 0 0" axis="-0.953368 0.096221 -0.286062" range="0 1.047197551197" />
+                      <geom name="index_distal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.643137 0.780392 0.796078 1" mesh="index_distal" />
+                      <geom name="tendon_index_distal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_index_distal_flex" />
+                      <body name="index_tip" pos="-0.00129791 0.0138516 0.0154159" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+              <body name="middle_swing" pos="-0.00626564 -0.000840264 0.0725741">
+                <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-11 1e-11 1e-11" />
+                <joint name="middle_side" pos="0 0 0" axis="0.151444 0.953623 -0.26013" range="-0.08726646259972 0.08726646259972" />
+                <body name="middle_proximal">
+                  <inertial pos="-0.00148376 0.00550502 0.0245867" quat="0.650384 -0.102022 0.0820478 0.748238" mass="0.00434119" diaginertia="8.14409e-07 8.03255e-07 7.38355e-08" />
+                  <joint name="middle_mcp" pos="0 0 0" axis="-0.98812 0.139094 -0.0653611" range="0 1.745329251994" />
+                  <geom name="middle_proximal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="middle_proximal" />
+                  <geom name="tendon_middle_proximal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_middle_proximal_flex" />
+                  <geom name="tendon_middle_proximal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_middle_proximal_ext" />
+                  <geom name="tendon_middle_proximal_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_middle_proximal_ulnar" />
+                  <geom name="tendon_middle_proximal_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_middle_proximal_radial" />
+                  <body name="middle_middle" pos="-0.00277434 0.0130993 0.0463993">
+                    <inertial pos="-0.00035598 0.00541816 0.0149001" quat="0.675118 -0.155091 0.134038 0.708658" mass="0.0017637" diaginertia="1.42252e-07 1.39783e-07 1.94684e-08" />
+                    <joint name="middle_pip" pos="0 0 0" axis="-0.995282 0.064535 -0.0724523" range="0 1.134464013796" />
+                    <geom name="middle_middle" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="middle_middle" />
+                    <geom name="tendon_middle_middle_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_middle_middle_flex" />
+                    <geom name="tendon_middle_middle_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_middle_middle_ext" />
+                    <body name="middle_distal" pos="-0.000685709 0.0123817 0.0278181">
+                      <inertial pos="-0.000230978 0.00640771 0.00718829" quat="0.685979 -0.251088 0.252277 0.634621" mass="0.000512886" diaginertia="1.483e-08 1.44206e-08 2.79404e-09" />
+                      <joint name="middle_dip" pos="0 0 0" axis="-0.997399 0.0494296 -0.0524556" range="0 1.047197551197" />
+                      <geom name="middle_distal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.643137 0.780392 0.796078 1" mesh="middle_distal" />
+                      <geom name="tendon_middle_distal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_middle_distal_flex" />
+                      <body name="middle_tip" pos="-7.00611e-05 0.0137384 0.0156404" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+              <body name="ring_swing" pos="0.0123722 -0.00230733 0.0678073">
+                <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-11 1e-11 1e-11" />
+                <joint name="ring_side" pos="0 0 0" axis="0.0347331 0.965294 -0.258847" range="-0.08726646259972 0.08726646259972" />
+                <body name="ring_proximal">
+                  <inertial pos="0.00159251 0.00530763 0.0231862" quat="0.597654 -0.0438393 0.0980767 0.794524" mass="0.003372" diaginertia="5.57761e-07 5.54257e-07 4.8562e-08" />
+                  <joint name="ring_mcp" pos="0 0 0" axis="-0.995385 0.0565978 0.0775004" range="0 1.675516081915" />
+                  <geom name="ring_proximal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="ring_proximal" />
+                  <geom name="tendon_ring_proximal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_ring_proximal_flex" />
+                  <geom name="tendon_ring_proximal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_ring_proximal_ext" />
+                  <geom name="tendon_ring_proximal_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_ring_proximal_radial" />
+                  <geom name="tendon_ring_proximal_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_ring_proximal_ulnar" />
+                  <body name="ring_middle" pos="0.00312783 0.0122346 0.0440677">
+                    <inertial pos="0.000267065 0.00590016 0.0138677" quat="0.569971 -0.122572 0.209917 0.784885" mass="0.00153" diaginertia="1.21053e-07 1.19209e-07 1.4819e-08" />
+                    <joint name="ring_pip" pos="0 0 0" axis="-0.982573 -0.184519 0.0224173" range="0 1.570796326795" />
+                    <geom name="ring_middle" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="ring_middle" />
+                    <geom name="tendon_ring_middle_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_ring_middle_flex" />
+                    <geom name="tendon_ring_middle_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_ring_middle_ext" />
+                    <body name="ring_distal" pos="0.000669579 0.0136549 0.0260352">
+                      <inertial pos="0.00117908 0.00708924 0.00499718" quat="0.282783 0.519712 -0.740912 0.317778" mass="0.000323005" diaginertia="6.42476e-09 6.36045e-09 1.35616e-09" />
+                      <joint name="ring_dip" pos="0 0 0" axis="-0.999268 -0.00914509 0.0371502" range="0 1.047197551197" />
+                      <geom name="ring_distal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.643137 0.780392 0.796078 1" mesh="ring_distal" />
+                      <geom name="tendon_ring_distal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_ring_distal_flex" />
+                      <body name="ring_tip" pos="0.00186453 0.0145152 0.010845" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+              <body name="little_swing" pos="0.0301147 0.000582788 0.0609318">
+                <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-11 1e-11 1e-11" />
+                <joint name="little_side" pos="0 0 0" axis="-0.078997 0.975071 -0.207354" range="-0.08726646259972 0.08726646259972" />
+                <body name="little_proximal">
+                  <inertial pos="0.00383528 0.00367386 0.018901" quat="0.791239 -0.00761946 0.133643 0.596676" mass="0.0022474" diaginertia="2.4365e-07 2.3993e-07 2.78845e-08" />
+                  <joint name="little_mcp" pos="0 0 0" axis="-0.969705 -0.0269312 0.242791" range="0 1.745329251994" />
+                  <geom name="little_proximal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="little_proximal" />
+                  <geom name="tendon_little_proximal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_little_proximal_flex" />
+                  <geom name="tendon_little_proximal_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_little_proximal_ext" />
+                  <geom name="tendon_little_proximal_radial" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0.584314 0.458824 1" mesh="tendon_little_proximal_radial" />
+                  <geom name="tendon_little_proximal_ulnar" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.466667 0.247059 0.65098 1" mesh="tendon_little_proximal_ulnar" />
+                  <body name="little_middle" pos="0.00780085 0.00823509 0.0357621">
+                    <inertial pos="0.00294284 0.00405438 0.0109596" quat="0.968678 -0.192084 0.109536 -0.112997" mass="0.000910851" diaginertia="3.77989e-08 3.68438e-08 7.2115e-09" />
+                    <joint name="little_pip" pos="0 0 0" axis="-0.969232 0.13074 0.208559" range="0 1.570796326795" />
+                    <geom name="little_middle" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.568627 0.717647 0.752941 1" mesh="little_middle" />
+                    <geom name="tendon_little_middle_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_little_middle_flex" />
+                    <geom name="tendon_little_middle_ext" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.0313726 0.470588 0.780392 1" mesh="tendon_little_middle_ext" />
+                    <body name="little_distal" pos="0.0052862 0.00836381 0.0200229">
+                      <inertial pos="0.00132881 0.00385055 0.00777386" quat="0.941618 -0.282196 0.0432245 -0.178475" mass="0.000288067" diaginertia="6.18943e-09 6.18321e-09 1.01741e-09" />
+                      <joint name="little_dip" pos="0 0 0" axis="-0.967477 0.121295 0.221983" range="0 1.047197551197" />
+                      <geom name="little_distal" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.643137 0.780392 0.796078 1" mesh="little_distal" />
+                      <geom name="tendon_little_distal_flex" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.937255 0.419608 0.188235 1" mesh="tendon_little_distal_flex" />
+                      <body name="little_tip" pos="0.00311981 0.00797854 0.0156385" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <statistic center="0 0 0.2" extent="0.52" />
+  <visual>
+    <global azimuth="-65" elevation="-12" />
+    <headlight ambient="0.55 0.55 0.55" diffuse="0.8 0.8 0.8" />
+  </visual>
+</mujoco>

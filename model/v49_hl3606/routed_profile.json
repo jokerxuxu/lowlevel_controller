@@ -1,0 +1,10 @@
+{
+  "model": "routed.xml",
+  "simulation_only": true,
+  "verified_sha256": null,
+  "motors": [],
+  "tendon_N_m": 650,
+  "tendon_Ns_m": 1.5,
+  "preload_N": 0.1,
+  "tension_limit_N": 5
+}

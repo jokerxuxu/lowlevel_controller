@@ -16,7 +16,8 @@ class HandSim:
     @classmethod
     def routed(cls):
         import json
-        profile = HERE / "routed_profile.json"
+        from simulation_profile import simulation_profile
+        profile = simulation_profile()
         cfg = json.loads(profile.read_text())
         return cls(cfg["tendon_N_m"], cfg["tendon_Ns_m"], cfg["preload_N"], profile=profile)
 

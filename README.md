@@ -4,7 +4,7 @@
 
 ![左侧为灵巧手与电机架，右侧为指定屈曲姿态。两图均由仓库内的 MJCF 渲染](docs/hand.png)
 
-模型包含 20 个关节自由度、24 条空间肌腱和 15 处关节绕行几何。四根长指各 5 条肌腱，拇指 4 条。上图是目标姿态预览，实际仿真结果取决于张力、惯量和关节约束。
+默认模型包含 20 个关节自由度、24 条空间肌腱和 15 处关节绕行几何。四根长指各 5 条肌腱，拇指 4 条。上图是目标姿态预览，实际仿真结果取决于张力、惯量和关节约束。
 
 ## 快速运行
 
@@ -30,6 +30,19 @@ python -m pip install -r requirements.txt
 | 启动包含串口功能的上位机 | `./model/run.sh gui` |
 | 修改参数后重新编译 | `./model/run.sh build --parameters-only` |
 | 修改 Blender 后完整重建 | `./model/run.sh build` |
+
+## V49 HL3606 离线模型
+
+不带模型名称时沿用旧模型。以下选择只对本次启动有效，不修改串口配置或固件。
+
+```bash
+./model/run.sh v49 panel
+./model/run.sh v49 --angles '{"I_MCP":30}' --seconds 1
+./model/run.sh v49-wrist --viewer
+./model/run.sh v49 test
+```
+
+固定腕版保留 20 个输入位置，拇指侧摆只能填 0。活动腕版有 21 个关节，仅使用命令行或 MuJoCo 视窗。详见 [V49 走线、测试及 Windows 合并说明](model/v49_hl3606/README.md)。
 
 ## 控制流程
 
