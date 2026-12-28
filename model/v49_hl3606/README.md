@@ -1,19 +1,19 @@
-# V49 HL3606 物理肌腱
+# V2 物理肌腱（V49 HL3606）
 
 在仓库根目录使用已安装依赖的 Python 环境。可用 LOWLEVEL_PYTHON 指定解释器绝对路径。
 
 ```bash
 ./model/run.sh test
-./model/run.sh v49 test
-./model/run.sh v49 --angles '{"I_MCP":30}'
-./model/run.sh v49-wrist --angles '{"wrist_flexion":5,"I_MCP":30}'
+./model/run.sh V2 test
+./model/run.sh V2 --angles '{"I_MCP":30}'
+./model/run.sh V2-wrist --angles '{"wrist_flexion":5,"I_MCP":30}'
 ```
 
-检查输出中的 target_takeup_mm。零位仅食指 MCP 弯曲 30° 时，I_T2 约为 +1.2843 mm（收线），旧模型约为 +2.4213 mm。两者不能共用未经验证的实机标定。活动腕版示例给出的是目标角，腕部没有独立驱动。
+检查输出中的 target_takeup_mm。零位仅食指 MCP 弯曲 30° 时，I_T2 约为 +1.2843 mm（收线），V1 约为 +2.4213 mm。两者不能共用未经验证的实机标定。活动腕版示例给出的是目标角，腕部没有独立驱动。
 
 ## 重建
 
-运行 `python model/v49_hl3606/rebuild.py` 从 hand.xml 和 meshes 重新生成两个物理模型、配置及 channels.csv。source.urdf 仅供追溯。使用 HandSim.routed() 时，环境变量 LOWLEVEL_SIM_MODEL 可取 legacy、v49 或 v49-wrist。直接调用 HandSim 也可以传入对应的 profile 路径。
+运行 `python model/v49_hl3606/rebuild.py` 从 hand.xml 和 meshes 重新生成两个物理模型、配置及 channels.csv。source.urdf 仅供追溯。使用 HandSim.routed() 时，环境变量 LOWLEVEL_SIM_MODEL 可取 V1、V2 或 V2-wrist。直接调用 HandSim 也可以传入对应的 profile 路径。
 
 compatible 固定腕部，按旧顺序提供 20 个坐标，其中 T_CMC_sway 是锁定的空通道，只能输入零。routed 保留两轴腕关节及 19 个手部关节，无该空通道。两版四指侧摆轴按旧接口反向，角度范围沿用新版。腕部未主动稳定，张力可能使腕偏转，影响跟踪。
 

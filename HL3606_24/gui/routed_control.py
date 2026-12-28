@@ -112,9 +112,9 @@ if __name__=='__main__':
     parser.add_argument('--log')
     args=parser.parse_args()
     if args.panel:
-        import os
-        model_name = os.environ.get("LOWLEVEL_SIM_MODEL", "legacy")
-        if model_name == "v49-wrist":
+        from simulation_profile import simulation_version
+        model_name = simulation_version()
+        if model_name == "V2-wrist":
             parser.error("活动腕请使用 --viewer 或 --angles")
         import tkinter as tk
         from tkinter import ttk
