@@ -17,6 +17,8 @@ __pycache__/
 *.pem
 logs/
 HL3606_24/gui/joint_mapping.json
+HL3606_24/gui/finger_calibration_*.json
+HL3606_24/gui/index_travel_trial.json
 HL3606_24/gui/saved_positions.json
 HL3606_24/gui/motion_chains.json
 HL3606_24/gui/command_library.json

@@ -1,3 +1,4 @@
+import finger_calibration as calibration
 import math
 import time
 import tkinter as tk
@@ -23,6 +24,7 @@ def add_joint_panel(gui, tabs):
     code = 'I'
     timer = None
     controller = None
+    editor = None
     labels=[]
     for i, label in enumerate(["MCP 侧摆", "MCP 屈曲", "PIP 屈曲", "DIP 屈曲"]):
         labels.append(ttk.Label(frame,text=label))
@@ -53,6 +55,12 @@ def add_joint_panel(gui, tabs):
             var.set(str(value))
         plan()
 
+    def natural_pose():
+        try:
+            fill(tuple(calibration.reference(code, calibration.load(code)).values()) if code != "T" else ZERO)
+        except (ValueError, OSError, TypeError) as exc:
+            output.configure(text=str(exc))
+
     def limits():
         return [(-12,12),(-15,40),(-15,75),(-5,60)] if code=='T' else [(-12,12),(-15,75),(-5,90),(-5,65)]
 
@@ -76,7 +84,10 @@ def add_joint_panel(gui, tabs):
         drafts[code] = [view.angles.get(n,0.) for n in joint_names(code)]
         code = finger.get()[0]
         update_fields()
-        fill(drafts.get(code, ZERO))
+        if code in drafts:
+            fill(drafts[code])
+        else:
+            natural_pose()
 
     def animate(target):
         nonlocal timer
@@ -106,53 +117,98 @@ def add_joint_panel(gui, tabs):
         try:
             if controller is None:
                 controller=JointController(HERE/"routed_profile.json")
-            mm=controller.takeup(combined(values))
+            controller.takeup(combined(values))
+            profile = calibration.load(code) if code != "T" else {}
+            mm = (controller.takeup(angles) if code == "T" else
+                  calibration.relative_mm(controller, code, angles, profile))
             if demo:
                 animate(values)
             else:
                 view.set_pose(code,combined(values))
-            lines=["目标收绳量 · 正收负放"]
+            lines=["相对自然位 · 正收负放" if "natural_deg" in profile else "相对模型零位 · 正收负放"]
             for t,v in mm.items():
                 if t.startswith(code+"_"):
                     lines.append(f"{t}    {v:+.3f} mm")
-            output.configure(text="\n".join(lines+["预览使用当前模型，不发送指令。"]))
+            mode = "实测行程" if "travel" in profile else "半径换算"
+            status = mode if profile.get("verified_sha256")==controller.digest else "仅预览，标定未确认"
+            output.configure(text="\n".join(lines+[status if code!="T" else "拇指仅预览"]))
         except Exception as exc:
             output.configure(text=str(exc))
             return
         if not send:
             return
-        if code=="T":
-            output.configure(text="旧硬件配置不支持拇指下发")
-            return
-        hardware=JointController()
+        selected = code
         try:
-            counts = hardware.positions(angles, gui.joint_mapping)
-        except Exception as exc:
+            if editor is not None and editor.winfo_exists():
+                raise ValueError("请先保存或关闭标定窗口。")
+            counts = calibration.targets(controller, selected, angles, profile)
+        except (OSError, ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
             output.configure(text="\n".join(lines + [str(exc)]))
             return
-        output.configure(text="\n".join(lines + [str(counts)]))
-        if send:
-            if view.pending is not None:
-                view.after_cancel(view.pending)
-            view.draw()
-            view.update_idletasks()
-            if not messagebox.askokcancel("同步下发", f"下发使用独立旧硬件标定，不使用当前仿真模型。\n{angles}\n目标计数 {counts}", parent=frame):
+
+        def done(ok, msg, failed):
+            if ok and not failed:
+                sent[selected] = values
+                msg += " 仅确认舵机位置，关节角未实测。"
+            gui.notice.set(msg)
+
+        def ready(current):
+            try:
+                if editor is not None and editor.winfo_exists():
+                    raise ValueError("请先保存或关闭标定窗口。")
+                if selected != code or tuple(float(v.get()) for v in variables) != values:
+                    raise ValueError("目标已变化，请重新下发。")
+                calibration.check_motion(profile["rows"], current, counts)
+                if profile != calibration.load(selected) or counts != calibration.targets(
+                        controller, selected, angles, profile):
+                    raise ValueError("标定已变化，请重新下发。")
+            except (OSError, ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
+                gui.notice.set(str(exc))
+                return
+            gui.restore_pose(counts, done, sync=True)
+
+        detail = [f"{mode} · 目标角使用模型坐标"] + [f"{name}  {angle:g}°" for name, angle in angles.items()]
+        for j, sid in enumerate(calibration.ids_for(profile["rows"]), 1):
+            name = f"{selected}_T{j}"
+            detail.append(f"{name}  {mm[name]:+.3f} mm   →   ID {sid}  目标 {counts[sid]}")
+        detail.append(f"速度参数 {gui.speed.get()}，加速度参数 {gui.acceleration.get()}")
+        detail.append("确认后回读五路，检查通过即运动。关节角为开环目标。")
+        if messagebox.askyesno("真机同步下发", "\n".join(detail), parent=frame, default="no"):
+            calibration.read_five(gui, profile["rows"], ready, gui.notice.set)
+
+    def configure():
+        nonlocal editor
+        try:
+            if editor is not None and editor.winfo_exists():
+                editor.lift()
                 return
             selected = code
-            def done(ok, msg, failed):
-                if ok and not failed:
-                    sent[selected] = values
-                    plan()
-                gui.notice.set(msg)
-            gui.restore_pose(counts, done, sync=True)
+            def preview(values):
+                if selected != code:
+                    raise ValueError("请先切回正在标定的手指。")
+                fill(values)
+            editor = calibration.edit_calibration(frame, gui, code, JointController(HERE/"routed_profile.json"), preview)
+            editor.bind("<Destroy>", lambda event: edit() if event.widget is editor else None)
+        except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+            output.configure(text=str(exc))
+
+    def compare_index():
+        try:
+            from index_travel import open_comparison
+            open_comparison(frame)
+        except (OSError, ValueError, KeyError, IndexError) as exc:
+            output.configure(text=str(exc))
 
     update_fields()
     for var in variables:
         var.trace_add('write', edit)
     finger.bind("<<ComboboxSelected>>", switch)
     ttk.Button(frame, text="仅演示动作", command=lambda: plan(demo=True)).grid(row=5, column=0)
-    ttk.Button(frame, text="目标归零", command=lambda: fill(ZERO)).grid(row=5, column=1)
-    gui.action(frame, "旧硬件标定下发", lambda: plan(send=True)).grid(
-        row=7, column=0, columnspan=2, sticky="ew")
+    ttk.Button(frame, text="填入自然位", command=natural_pose).grid(row=5, column=1)
+    ttk.Button(frame, text="五腱标定", command=configure).grid(row=7, column=0, sticky="ew")
+    gui.action(frame, "真机同步下发", lambda: plan(send=True)).grid(row=7, column=1, sticky="ew")
+    ttk.Button(frame,text="02 食指单腱行程对比（离线）",command=compare_index).grid(
+        row=8,column=0,columnspan=2,sticky="ew",pady=4)
     frame.bind("<Map>", lambda event: edit() if event.widget is frame else None)
+    natural_pose()
     return read_targets

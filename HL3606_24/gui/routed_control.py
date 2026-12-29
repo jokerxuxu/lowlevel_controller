@@ -6,14 +6,19 @@ import time
 from pathlib import Path
 
 
-def run(angles, viewer=False, seconds=1., logfile=None):
+def run(angles, viewer=False, seconds=1., logfile=None, *, initial=None):
     from hand_sim import HandSim
     import numpy as np
     import csv
     from contextlib import ExitStack
     sim=HandSim.routed()
     c=sim.controller
-    mm=c.takeup(angles)
+    initial = initial or {}
+    base = c.takeup(initial)
+    mm = {n:v-base[n] for n,v in c.takeup(angles).items()}
+    start_deg = np.array([float(initial.get(j,0)) for j in c.joints])
+    sim.data.qpos[:] = np.deg2rad(start_deg)
+    sim.mj.mj_forward(sim.model, sim.data)
     target=np.array([float(angles.get(n,0)) for n in c.joints])
     if not math.isfinite(seconds) or seconds<=0:
         raise ValueError("seconds must be positive")
@@ -37,7 +42,7 @@ def run(angles, viewer=False, seconds=1., logfile=None):
             if viewer and not win.is_running():break
             fraction=min(1.,(sim.data.time+steps*dt)/.35)
             sub=steps if viewer else min(steps,max(1,round((seconds-sim.data.time)/dt)))
-            obs=sim.step(target*fraction,sub)
+            obs=sim.step(start_deg+(target-start_deg)*fraction,sub)
             if logfile:writer.writerow([obs['time_s'],*obs['q_deg'],*obs['tension_N']])
             if viewer:
                 win.sync()
@@ -75,7 +80,16 @@ def panel(tabs, read_targets=None):
     def simulate(show):
         try:
             angles={n:float(v.get()) for n,v in vars.items()}
-            out=run(angles)
+            initial = {}
+            if read_targets:
+                import finger_calibration as fc
+                from joint_controller import JointController, HERE
+                model = JointController(HERE/"routed_profile.json")
+                for finger in fc.FINGERS:
+                    profile = fc.load(finger)
+                    if profile.get("verified_sha256") == model.digest and profile.get("finger") == finger:
+                        initial.update(fc.reference(finger,profile))
+            out=run(angles,initial=initial)
             view.set_pose('I',out['simulated_deg'])
             out['error']={n:v-angles[n] for n,v in out['simulated_deg'].items()}
             lines=['1 s 仿真角 (°)    |    仿真角 − 目标角 (°)']
@@ -86,7 +100,8 @@ def panel(tabs, read_targets=None):
             result.configure(text='\n'.join(lines))
             if show:
                 import subprocess,sys
-                subprocess.Popen([sys.executable,str(Path(__file__).resolve()),'--viewer','--angles',json.dumps(angles)])
+                subprocess.Popen([sys.executable,str(Path(__file__).resolve()),'--viewer','--angles',json.dumps(angles),
+                                  '--initial',json.dumps(initial)])
         except Exception as exc:
             result.configure(text=str(exc))
     if read_targets:
@@ -107,6 +122,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--angles',type=json.loads,default={'I_MCP':20,'I_PIP':30,'I_DIP':15})
     parser.add_argument('--seconds',type=float,default=1.)
+    parser.add_argument('--initial',type=json.loads,default={})
     parser.add_argument('--panel',action='store_true')
     parser.add_argument('--viewer',action='store_true')
     parser.add_argument('--log')
@@ -126,4 +142,4 @@ if __name__=='__main__':
         root.minsize(920,445)
         root.mainloop()
         raise SystemExit
-    print(json.dumps(run(args.angles,args.viewer,args.seconds,args.log),indent=2))
+    print(json.dumps(run(args.angles,args.viewer,args.seconds,args.log,initial=args.initial),indent=2))

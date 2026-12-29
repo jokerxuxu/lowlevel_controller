@@ -10,6 +10,32 @@
 
 仓库包含可直接加载的 [MJCF](model/mjcf/hand.xml) 及同目录网格。离线仿真无需 Blender、串口或固件。开发环境为 Linux、Python 3.12 和 MuJoCo 4.1.0。图形窗口还需要 Tk 和 OpenGL 桌面环境。
 
+### Windows PowerShell
+
+在仓库根目录执行。首次使用时用 Python 3.12 创建环境并安装依赖。
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+~~~
+
+以后直接调用虚拟环境中的 Python，无需激活。以下两行分别打开离线面板和运行 1 秒仿真（默认食指 MCP 20°、PIP 30°、DIP 15°）。关闭面板后终端才会继续执行下一行。
+
+~~~powershell
+.\.venv\Scripts\python.exe .\HL3606_24\gui\routed_control.py --panel
+.\.venv\Scripts\python.exe .\HL3606_24\gui\routed_control.py --seconds 1
+~~~
+
+运行与 Linux 启动脚本相同的离线测试。
+
+~~~powershell
+Push-Location .\HL3606_24\gui
+..\..\.venv\Scripts\python.exe -m unittest test_routed test_joint_controller test_hand_routes test_hand
+Pop-Location
+~~~
+
+### Linux Bash
+
 在仓库根目录执行以下命令。
 
 ```bash
@@ -50,7 +76,7 @@ V1 为原模型（默认），V2 为 V49 HL3606 固定腕版，V2-wrist 为同�
 2. 在「关节动力学」选择「读取目标关节角并计算」。程序将目标腱长转换为单向张力，积分 1 秒，显示仿真姿态和关节误差。
 3. 对比目标和仿真结果。PIP 与 DIP 共用远端肌腱，独立指定的角度可能无法同时实现。
 
-**实物控制仍需单独标定。** 仿真参数只用于无负载验证。模型采用固定腕部、零重力和等效关节弹簧，未启用物体接触，未辨识摩擦、预紧和电机响应。旧硬件下发接口保留独立的模型校验，发布配置不含电机映射、已验证摘要或个人动作记录。
+**实物控制仍需单独标定。** 仿真参数只用于无负载验证。模型采用固定腕部、零重力和等效关节弹簧，未启用物体接触，未辨识摩擦、预紧和电机响应。长指真机控制使用当前模型计算收绳量，另需[本机五腱标定](HL3606_24/README.md#五腱标定)。发布配置不含个人标定或动作记录。
 
 ## 项目入口
 
@@ -65,3 +91,13 @@ V1 为原模型（默认），V2 为 V49 HL3606 固定腕版，V2-wrist 为同�
 | [硬件说明](HL3606_24/README.md) | XIAO ESP32-S3 固件、总线接线与舵机调试 |
 
 建模思路参考 [MuJoCo](https://mujoco.readthedocs.io/en/stable/XMLreference.html#tendon-spatial)、[MyoSuite](https://github.com/MyoHub/myosuite) 和 [MyoConverter 的肌肉路径优化](https://myoconverter.readthedocs.io/en/latest/step2.html)。当前实现以几何估计初始化，尚未执行基于实测数据的参数优化。
+
+## Windows 实机记录与模型版本
+
+12 月 28 日的标定和 ID02 行程试验基于 V1。V2 的 I_T5 止于中节，不跨 DIP。请分别验证两版的行程和电机映射。个人标定、日志及映射不随 Git 分发。calibration 目录里的离线分析脚本另需 SciPy、OpenCV 和原始素材。
+
+以下命令从食指 MCP 10° 起算，输出相对该姿态的收线量。
+
+```bash
+./model/run.sh V2 --initial '{"I_MCP":10}' --angles '{"I_MCP":30}'
+```

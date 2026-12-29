@@ -101,6 +101,9 @@ class JointController:
         cfg = self.config
         if cfg["verified_sha256"] != self.digest:
             raise ValueError("仅预览，尚未核对模型与标定")
+        return self._motor_counts(angles, lengths, cfg["motors"], legacy_mapping=mapping)
+
+    def _motor_counts(self, angles, lengths, motors, *, legacy_mapping=None):
         fingers = {name.split("_")[0] for name in angles}
         required = {name for name in self.joints if name.split("_")[0] in fingers}
         if not fingers or set(angles) != required:
@@ -112,20 +115,22 @@ class JointController:
             raise ValueError("拇指沿用旧几何，仅供预览")
         if needed != {f"{f}_T{i}" for f in fingers for i in range(1, 6)}:
             raise ValueError("每根长指需要 T1 至 T5 五条腱路")
-        ids = [motor["id"] for motor in cfg["motors"]]
+        ids = [motor["id"] for motor in motors]
         if len(set(ids)) != len(ids):
             raise ValueError("不同肌腱不能共用电机 ID")
         covered, result = set(), {}
-        for motor in cfg["motors"]:
+        for motor in motors:
             radii = motor["signed_mm_per_rad"]
             if not needed.intersection(radii):
                 continue
             sid = motor["id"]
             key = str(sid)
-            if (type(sid) is not int or not 1 <= sid <= 24 or key in result
-                    or key not in mapping or mapping[key][3] != motor["binding"]
-                    or not motor["binding"]):
-                raise ValueError(f"ID {sid} 绑定异常或重复")
+            if type(sid) is not int or not 1 <= sid <= 24 or key in result:
+                raise ValueError(f"ID {sid} 无效或重复")
+            if not self.routed:
+                if (not legacy_mapping or key not in legacy_mapping or not motor["binding"]
+                        or legacy_mapping[key][3] != motor["binding"]):
+                    raise ValueError(f"ID {sid} 绑定异常")
             if len(radii) != 1 or not set(radii) <= needed - covered:
                 raise ValueError("配绳重复或跨越所选手指")
             covered.update(radii)

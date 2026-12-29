@@ -56,7 +56,7 @@ class HandSim:
         target_mm = self.controller.takeup(q)
         return self.step_takeup(list(target_mm.values()), substeps)
 
-    def step_takeup(self, takeup_mm, substeps=20):
+    def step_takeup(self, takeup_mm, substeps=20, *, isolated=None):
         """Absolute shortening from neutral in controller.tendons order, in mm."""
         takeup = np.asarray(takeup_mm, dtype=float)
         if (takeup.shape != (self.model.ntendon,) or not np.isfinite(takeup).all()
@@ -64,9 +64,18 @@ class HandSim:
                 or np.any(takeup >= self.controller.reference)):
             raise ValueError("Invalid tendon take-up or step count")
         requested = (self.controller.reference-takeup)*.001
+        if isolated is not None:
+            active = self.controller.tendons.index(isolated)
+            mask = np.arange(self.model.ntendon) != active
         d = self.data
         for _ in range(substeps):
-            force = self.preload+self.k*(d.ten_length-requested)+self.b*d.ten_velocity
+            force = self.k*(d.ten_length-requested)+self.b*d.ten_velocity
+            if isolated is not None:
+                force[mask] = 0.
+                if d.ten_length[active] < requested[active]:
+                    force[active] = 0.
+            else:
+                force += self.preload
             d.ctrl[:] = np.clip(force, *self.model.actuator_ctrlrange.T)
             self.mj.mj_step(self.model, d)
             self.mj.mj_forward(self.model, d)
